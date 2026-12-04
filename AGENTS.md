@@ -39,8 +39,8 @@ Canonical files:
 
 - The merge gate is the **org-wide** `charly/pr-validator` (required check
   `validate / validate`, defined in `opencharly/.github`); this repo has **no
-  per-repo candy gate** and ships no per-repo workflow file — the CalVer tag and
-  `CHANGELOG/` entry are written by the org-wide `tag-on-merge` dispatcher on merge.
+  per-repo candy gate** and ships no per-repo workflow file — the CalVer tag is
+  minted by the org-wide `tag-on-merge` dispatcher on merge.
 - The candy's `plan:` `check:` steps are the functional evidence; they must stay
   valid on every distro arm they run on. Scope a distro-specific check in the
   command itself — the check runner does not honour runner-level
@@ -74,8 +74,8 @@ Canonical files:
 - PR-only. Every change lands through a pull request; the org-required
   `charly/pr-validator` validates the diff and body and arms native auto-merge
   on PASS. Direct pushes to `main` are blocked.
-- History lives in `CHANGELOG/` (written by `tag-on-merge` at merge time); the
-  PR body IS the changelog.
+- History is `git log`: one squash commit per PR, whose message is the PR title and
+  body, at its CalVer tag.
 - The authoritative rulebook is the umbrella `AGENTS.md` in
   `opencharly/opencharly` and `charly/AGENTS.md` in the charly repo. Do not
   restate its rules here.
