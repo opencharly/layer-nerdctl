@@ -28,7 +28,7 @@ Canonical files:
   (driven through the nerdctl CLI), the `layer-nerdctl` candy, the nested-pod
   posture, and `engine: containerd` deploys.
   Load before editing or troubleshooting the layer.
-- `/charly-internals:plugin-nerdctl` — the out-of-tree engine plugin that serves
+- `/charly-internals:plugin-containerd` — the out-of-tree engine plugin that serves
   `engine: containerd`.
 - `/charly-image:layer` — the candy authoring reference (`charly.yml` schema,
   `plan:` step verbs incl. `mkdir:`/`write:`/`check:`, per-distro `distro:` arms,
