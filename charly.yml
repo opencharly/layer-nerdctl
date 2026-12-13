@@ -13,18 +13,18 @@
 # entry. charly verbs disambiguate by command context.
 
 
+# The VM deploy substrate the rootless bed uses is a plugin, so the project imports it.
+import:
+    - vmdeploy: '@github.com/opencharly/plugin-deploy-vm:v2026.341.1728'
+
 discover:
   - path: box
     recursive: true
   - path: candy
     recursive: true
 
-defaults:
-  registry: ghcr.io/example
-  tag: auto
-  platform:
-    - linux/amd64
-  build: [rpm]
+default:
+  image_registry: ghcr.io/example
 
 # check-nerdctl-nested — the R10 bed for the layer-nerdctl nested-pod posture: a
 # disposable pod composing the nerdctl stack, asserting the emitted devices +
@@ -46,12 +46,14 @@ check-nerdctl-nested:
             - check: the exact full capability mask is retained (cap_add ALL)
               command: grep -qE '^CapEff:\s+000001ffffffffff$' /proc/self/status
               exit_status: 0
-            - check: the pod is userns-scoped (uid 0 inside maps to the host user, not host root)
-              command: grep -qE '^\s+0\s+1000\s+1\s*$' /proc/self/uid_map
+            - check: the pod is userns-scoped (keep-id maps the workload's own uid to the host user, so container root is not it)
+              command: test "$(awk '$2==0{print $1}' /proc/self/uid_map)" = "$(id -u)" && test "$(id -u)" != 0
               exit_status: 0
             - check: nerdctl is on PATH in the nested pod
               command: command -v nerdctl
               exit_status: 0
+        publish:
+          default: {}
 
 # ===== The rootless checklist bed (CONTAINERD-IMAGES.md §1.2; CONTAINERD.md §2 + §4) =====
 #
@@ -83,7 +85,6 @@ nerdctl-rootless-vm-base:
         machine: q35
         firmware: bios
         ssh:
-            port_auto: true
             key_source: generate
         cloud_init:
             timezone: UTC
@@ -303,3 +304,5 @@ check-nerdctl-rootless:
                 runout=$(timeout 300 nerdctl run --rm --net=host --memory 64m alpine echo ok 2>&1) || {
                   echo "$runout" >&2; fail "nerdctl run failed"; }
                 printf '%s\n' "$runout" | grep -qx ok || { printf '%s\n' "$runout" >&2; fail "nerdctl run did not print ok"; }
+        publish:
+          default: {}
