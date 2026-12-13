@@ -42,8 +42,8 @@ check-nerdctl-nested:
             - check: the exact full capability mask is retained (cap_add ALL)
               command: grep -qE '^CapEff:\s+000001ffffffffff$' /proc/self/status
               exit_status: 0
-            - check: the pod is userns-scoped (uid 0 inside maps to the host user, not host root)
-              command: grep -qE '^\s+0\s+1000\s+1\s*$' /proc/self/uid_map
+            - check: the pod is userns-scoped (keep-id maps the workload's own uid to the host user, so container root is not it)
+              command: test "$(awk '$2==0{print $1}' /proc/self/uid_map)" = "$(id -u)" && test "$(id -u)" != 0
               exit_status: 0
             - check: nerdctl is on PATH in the nested pod
               command: command -v nerdctl
