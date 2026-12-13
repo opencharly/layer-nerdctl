@@ -19,12 +19,8 @@ discover:
   - path: candy
     recursive: true
 
-defaults:
-  registry: ghcr.io/example
-  tag: auto
-  platform:
-    - linux/amd64
-  build: [rpm]
+default:
+  image_registry: ghcr.io/example
 
 # check-nerdctl-nested — the R10 bed for the layer-nerdctl nested-pod posture: a
 # disposable pod composing the nerdctl stack, asserting the emitted devices +
@@ -52,6 +48,8 @@ check-nerdctl-nested:
             - check: nerdctl is on PATH in the nested pod
               command: command -v nerdctl
               exit_status: 0
+        publish:
+          default: {}
 
 # ===== The rootless checklist bed (CONTAINERD-IMAGES.md §1.2; CONTAINERD.md §2 + §4) =====
 #
@@ -83,7 +81,6 @@ nerdctl-rootless-vm-base:
         machine: q35
         firmware: bios
         ssh:
-            port_auto: true
             key_source: generate
         cloud_init:
             timezone: UTC
@@ -303,3 +300,5 @@ check-nerdctl-rootless:
                 runout=$(timeout 300 nerdctl run --rm --net=host --memory 64m alpine echo ok 2>&1) || {
                   echo "$runout" >&2; fail "nerdctl run failed"; }
                 printf '%s\n' "$runout" | grep -qx ok || { printf '%s\n' "$runout" >&2; fail "nerdctl run did not print ok"; }
+        publish:
+          default: {}
