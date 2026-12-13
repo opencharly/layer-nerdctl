@@ -13,6 +13,10 @@
 # entry. charly verbs disambiguate by command context.
 
 
+# The VM deploy substrate the rootless bed uses is a plugin, so the project imports it.
+import:
+    - vmdeploy: '@github.com/opencharly/plugin-deploy-vm:v2026.341.1728'
+
 discover:
   - path: box
     recursive: true
